@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workout Video Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,700;1,900&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css?v=4" />
+</head>
+<body>
+  <header class="top-app-bar">
+    <div class="top-app-bar__inner">
+      <div class="brand">
+        <span class="material-symbols-outlined brand__icon" aria-hidden="true">directions_run</span>
+        <span class="brand__title" data-i18n="appTitle">Workout Video Overlay</span>
+      </div>
+      <div class="top-app-bar__actions">
+        <div class="md-segmented md-segmented--compact" role="group" aria-label="Language">
+          <button type="button" class="md-segmented__btn is-active" data-site-lang="en">EN</button>
+          <button type="button" class="md-segmented__btn" data-site-lang="pt">PT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left column: 3 minimal Material cards -->
+    <section class="controls-col">
+      <!-- Step 1: CSV -->
+      <div class="md-card">
+        <div class="md-card__header">
+          <span class="step-number">1</span>
+          <div>
+            <h2 class="md-card__title" data-i18n="step1Title">CSV File</h2>
+            <p class="md-card__subtitle" data-i18n="step1Sub">Garmin Connect or Strava (you can select multiple files).</p>
+          </div>
+        </div>
+
+        <label class="upload-zone" id="csvDropZone" for="csvFileInput">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" multiple hidden />
+          <span class="material-symbols-outlined upload-zone__icon" aria-hidden="true">upload_file</span>
+          <div class="upload-zone__text">
+            <strong data-i18n="uploadBtn">Select CSV file</strong>
+            <span data-i18n="uploadHint">or drag and drop your files here</span>
+          </div>
+        </label>
+
+        <div id="datasetSummary" class="dataset-summary" hidden>
+          <div class="dataset-summary__stats">
+            <div class="stat-item">
+              <span class="stat-item__label" data-i18n="lblRuns">Runs</span>
+              <strong class="stat-item__value" id="statRuns">0</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__label" data-i18n="lblDistance">Distance</span>
+              <strong class="stat-item__value" id="statKm">0.0 km</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__label" data-i18n="lblTime">Time</span>
+              <strong class="stat-item__value" id="statTime">0:00:00</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__label" data-i18n="lblPeriod">Period</span>
+              <strong class="stat-item__value" id="statRange">—</strong>
+            </div>
+          </div>
+          <div class="dataset-summary__footer">
+            <span id="loadedFilesLabel" class="muted-caption"></span>
+            <button type="button" id="btnClearCsv" class="md-link-btn" data-i18n="btnClear">Clear</button>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--2col mt-16">
+          <div class="md-field">
+            <label class="md-field__label" for="dateFrom" data-i18n="lblDateFrom">Start date</label>
+            <input type="date" id="dateFrom" class="md-input" />
+          </div>
+          <div class="md-field">
+            <label class="md-field__label" for="dateTo" data-i18n="lblDateTo">End date</label>
+            <input type="date" id="dateTo" class="md-input" />
+          </div>
+        </div>
+
+        <div class="checkbox-group mt-12">
+          <label class="md-checkbox">
+            <input type="checkbox" id="chkOnlyRuns" checked />
+            <span data-i18n="chkOnlyRuns">Runs only</span>
+          </label>
+          <label class="md-checkbox">
+            <input type="checkbox" id="chkDedup" checked />
+            <span data-i18n="chkDedup">Ignore duplicate workouts at the same time</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 2: Duration only -->
+      <div class="md-card">
+        <div class="md-card__header">
+          <span class="step-number">2</span>
+          <div>
+            <h2 class="md-card__title" data-i18n="step2Title">Duration</h2>
+            <p class="md-card__subtitle" data-i18n="step2Sub">Adjust how fast the workouts fall before zooming into the totals.</p>
+          </div>
+        </div>
+
+        <div class="md-field">
+          <div class="slider-header">
+            <label class="md-field__label" for="rangeScrollDur" data-i18n="lblScrollDur">List duration</label>
+            <span class="slider-value" id="lblScrollDurVal">20 s</span>
+          </div>
+          <input type="range" id="rangeScrollDur" class="md-slider" min="8" max="40" step="1" value="20" />
+        </div>
+      </div>
+
+      <!-- Step 3: Background & Download -->
+      <div class="md-card">
+        <div class="md-card__header">
+          <span class="step-number">3</span>
+          <div>
+            <h2 class="md-card__title" data-i18n="step3Title">Background &amp; download</h2>
+            <p class="md-card__subtitle" data-i18n="step3Sub">Export an MP4 ready for DaVinci Resolve or CapCut.</p>
+          </div>
+        </div>
+
+        <div class="md-segmented md-segmented--full" role="group">
+          <button type="button" class="md-segmented__btn is-active" data-bg="black" data-i18n="bgBlack">
+            Black screen
+          </button>
+          <button type="button" class="md-segmented__btn" data-bg="green" data-i18n="bgGreen">
+            Green screen
+          </button>
+          <button type="button" class="md-segmented__btn" data-bg="video" data-i18n="bgVideo">
+            With my video
+          </button>
+        </div>
+
+        <div id="bgHintBlack" class="info-banner mt-12">
+          <span class="material-symbols-outlined info-banner__icon" aria-hidden="true">layers</span>
+          <p data-i18n="hintBlack">
+            In DaVinci Resolve or CapCut, place above your video and set Composite / Blend Mode to Screen.
+          </p>
+        </div>
+
+        <div id="bgHintGreen" class="info-banner mt-12" hidden>
+          <span class="material-symbols-outlined info-banner__icon" aria-hidden="true">filter_b_and_w</span>
+          <p data-i18n="hintGreen">
+            Key out the green background using 3D / Delta Keyer (DaVinci) or Chroma Key (CapCut).
+          </p>
+        </div>
+
+        <div id="bgVideoControls" class="video-bg-controls mt-12" hidden>
+          <div class="video-picker-row">
+            <label class="md-btn md-btn--outlined" for="bgVideoInput">
+              <span class="material-symbols-outlined" aria-hidden="true">movie</span>
+              <span data-i18n="btnPickVideo">Choose video (.mp4 / .mov)</span>
+            </label>
+            <input type="file" id="bgVideoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
+            <span id="bgVideoName" class="muted-caption" data-i18n="noVideoSelected">No video selected</span>
+          </div>
+
+          <div class="md-field mt-12">
+            <div class="slider-header">
+              <label class="md-field__label" for="rangeDim" data-i18n="lblDim">Darken background video</label>
+              <span class="slider-value" id="lblDimVal">28%</span>
+            </div>
+            <input type="range" id="rangeDim" class="md-slider" min="0" max="65" step="1" value="28" />
+          </div>
+        </div>
+
+        <div class="export-actions mt-16">
+          <button type="button" id="btnExportMp4" class="md-btn md-btn--filled md-btn--large">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            <span data-i18n="btnDownload">Download MP4 (1080×1920 • 60 fps)</span>
+          </button>
+        </div>
+
+        <div id="exportProgressBox" class="progress-box mt-12" hidden>
+          <div class="progress-box__row">
+            <span id="exportStatusText"></span>
+            <strong id="exportPctText">0%</strong>
+          </div>
+          <div class="md-progress">
+            <div class="md-progress__bar" id="exportProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right column: 9:16 Live Preview -->
+    <aside class="preview-col">
+      <div class="md-card preview-card">
+        <div class="preview-card__top">
+          <span class="preview-card__label" data-i18n="previewLabel">Preview</span>
+          <span class="preview-card__meta">1080×1920 • 60 fps</span>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+        </div>
+
+        <div class="player-bar">
+          <button type="button" id="btnPlayPause" class="icon-btn" aria-label="Play / Pause">
+            <span class="material-symbols-outlined" id="iconPlayPause">play_arrow</span>
+          </button>
+          <button type="button" id="btnReplay" class="icon-btn" aria-label="Replay">
+            <span class="material-symbols-outlined">replay</span>
+          </button>
+          <input type="range" id="timelineScrubber" class="md-slider player-bar__slider" min="0" max="1000" value="0" />
+          <span class="player-bar__time" id="lblTimecode">0:00 / 0:00</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <video id="hiddenBgVideo" muted playsinline preload="auto" hidden></video>
+
+  <script type="module" src="./app.js?v=4"></script>
+</body>
+</html>
